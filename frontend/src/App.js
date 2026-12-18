@@ -7,7 +7,7 @@ function App() {
   const [title, setTitle] = useState('');
 
   const fetchTasks = async () => {
-    const res = await axios.get('http://localhost:5001/api/tasks');
+    const res = await axios.get('http://32.237.98.88:5001/api/tasks');
     setTasks(res.data);
   };
 
@@ -15,18 +15,18 @@ function App() {
 
   const addTask = async () => {
     if (!title.trim()) return;
-    await axios.post('http://localhost:5001/api/tasks', { title });
+    await axios.post('http://32.237.98.88:5001/api/tasks', { title });
     setTitle('');
     fetchTasks();
   };
 
   const toggleTask = async (id, completed) => {
-    await axios.put(`http://localhost:5001/api/tasks/${id}`, { completed: !completed });
+    await axios.put(`http://32.237.98.88:5001/api/tasks/${id}`, { completed: !completed });
     fetchTasks();
   };
 
   const deleteTask = async (id) => {
-    await axios.delete(`http://localhost:5001/api/tasks/${id}`);
+    await axios.delete(`http://32.237.98.88:5001/api/tasks/${id}`);
     fetchTasks();
   };
 
