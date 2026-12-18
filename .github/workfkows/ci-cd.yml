@@ -1,4 +1,3 @@
-
 name: Todo App CI-CD
 
 on:
@@ -26,14 +25,14 @@ jobs:
         with:
           context: ./backend
           push: true
-          tags: swathisgit/todoapp-backend:latest
+          tags: rinurinsha396/task-app-backend:latest
 
       - name: Build and push frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           push: true
-          tags: swathisgit/todoapp-frontend:latest
+          tags: rinurinsha396/task-app-frontend:latest
 
   deploy:
     needs: build-and-push
@@ -50,23 +49,23 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: MONGO_URI
           script: |
-            sudo docker pull swathisgit/todoapp-backend:latest
-            sudo docker pull swathisgit/todoapp-frontend:latest
+            sudo docker pull rinurinsha396/task-app-backend:latest
+            sudo docker pull rinurinsha396/task-app-frontend:latest
 
-            sudo docker rm -f todoapp-backendcontainer
-            sudo docker rm -f todoapp-frontendcontainer
+            sudo docker rm -f task-app-backendcontainer
+            sudo docker rm -f task-app-frontendcontainer
 
             sudo docker run -d \
-              --name todoapp-backendcontainer \
+              --name task-app-backendcontainer \
               --network todoapp-network \
               -p 5001:5000 \
               -e MONGO_URI="$MONGO_URI" \
-              swathisgit/todoapp-backend:latest
+              rinurinsha396/task-app-backend:latest
 
             sudo docker run -d \
-              --name todoapp-frontendcontainer \
+              --name task-app-frontendcontainer \
               --network todoapp-network \
               -p 80:80 \
-              swathisgit/todoapp-frontend:latest
+              rinurinsha396/task-app-frontend:latest
 
             sudo docker ps
