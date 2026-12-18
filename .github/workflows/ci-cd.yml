@@ -59,14 +59,14 @@ jobs:
 
             sudo docker run -d \
               --name task-app-backendcontainer \
-              --network todoapp-network \
-              -p 5001:5000 \
+              --network task-app-network \
+              -p 5001:5001 \
               -e MONGO_URI="$MONGO_URI" \
               rinurinsha396/task-app-backend:latest
 
             sudo docker run -d \
               --name task-app-frontendcontainer \
-              --network todoapp-network \
+              --network task-app-network \
               -p 80:80 \
               rinurinsha396/task-app-frontend:latest
 
