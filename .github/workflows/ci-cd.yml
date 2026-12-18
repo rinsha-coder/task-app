@@ -1,5 +1,4 @@
-
-name: Todo App CI-CD
+name: Deploy Task App
 
 on:
   push:
@@ -7,67 +6,59 @@ on:
       - main
 
 jobs:
-
-  build-and-push:
+  deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout source code
+      - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push backend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          push: true
-          tags: rinurinsha396/task-app-backend:latest
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push frontend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          push: true
-          tags: rinurinsha396/task-app-frontend:latest
+        run: |
+          docker build -t rinurinsha396/task-app-frontend:latest ./Task-App-Frontend
+          docker push rinurinsha396/task-app-frontend:latest
 
-  deploy:
-    needs: build-and-push
-    runs-on: ubuntu-latest
+      - name: Build and push backend
+        run: |
+          docker build -t rinurinsha396/task-app-backend:latest ./Task-App-Backend
+          docker push rinurinsha396/task-app-backend:latest
 
-    steps:
       - name: Deploy to EC2
-        uses: appleboy/ssh-action@v1.2.2
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }}
+          username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: MONGO_URI
           script: |
-            sudo docker network create task-app-network || true
+            # Backend
+            sudo docker stop task-app-backendcontainer || true
+            sudo docker rm task-app-backendcontainer || true
             sudo docker pull rinurinsha396/task-app-backend:latest
-            sudo docker pull rinurinsha396/task-app-frontend:latest
-
-            sudo docker rm -f task-app-backendcontainer
-            sudo docker rm -f task-app-frontendcontainer
-
             sudo docker run -d \
               --name task-app-backendcontainer \
-              --network task-app-network \
-              -p 5001:5001 \
+              --network host \
               -e MONGO_URI="$MONGO_URI" \
               rinurinsha396/task-app-backend:latest
 
+            # Frontend
+            sudo docker stop task-app-frontendcontainer || true
+            sudo docker rm task-app-frontendcontainer || true
+            sudo docker pull rinurinsha396/task-app-frontend:latest
             sudo docker run -d \
               --name task-app-frontendcontainer \
-              --network task-app-network \
-              -p 80:80 \
+              -p 3000:80 \
               rinurinsha396/task-app-frontend:latest
-
-            sudo docker ps
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
