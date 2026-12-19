@@ -38,7 +38,7 @@ function App() {
       <div className="card">
         <div className="header">
           <span className="logo">✨</span>
-          <h1>My Tasks</h1>
+          <h1>Get It Done</h1>
           <p>Stay focused, stay productive 💜</p>
         </div>
 
