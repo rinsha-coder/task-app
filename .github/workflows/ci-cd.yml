@@ -37,7 +37,9 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            # Backend
+           # Mongo
+           sudo docker start mongo || sudo docker run -d --name mongo -p 27017:27017 -v mongo-data:/data/db mongo:7
+           # Backend
             sudo docker stop task-app-backendcontainer || true
             sudo docker rm task-app-backendcontainer || true
             sudo docker pull rinurinsha396/task-app-backend:latest
