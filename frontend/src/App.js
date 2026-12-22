@@ -38,8 +38,8 @@ function App() {
       <div className="card">
         <div className="header">
           <span className="logo">✨</span>
-          <h1>Get It Done</h1>
-          <p>Stay focused, stay productive 💜</p>
+          <h1>TaskFlow</h1>
+          <p>Plan. Do. Done. ✨</p>
         </div>
 
         <div className="stats">
