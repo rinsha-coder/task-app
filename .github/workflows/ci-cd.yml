@@ -40,11 +40,13 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd ~/todo-app || cd ~/task-app || cd ~
-            ls -la
-            sudo docker compose pull || sudo docker-compose pull
-            sudo docker compose down || sudo docker-compose down
-            sudo docker compose up -d || sudo docker-compose up -d
+            sudo apt-get update -y
+            sudo apt-get install -y docker-compose-plugin || sudo apt-get install -y docker-compose
+            if [ ! -d ~/todo-app ]; then git clone https://github.com/rinurinsha396/task-app.git ~/todo-app; fi
+            cd ~/todo-app
+            git pull origin main
+            echo "MONGO_URI=${{ secrets.MONGO_URI }}" > .env
+            sudo docker compose pull
+            sudo docker compose down
+            sudo docker compose up -d
             sudo docker image prune -f
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
