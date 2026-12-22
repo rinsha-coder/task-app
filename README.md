@@ -36,6 +36,13 @@ task-app /
 - docker-compose.yml
 - .github / workflows / ci-cd.yml
 
+## 4. How to Run Locally
+
+
+git clone https://github.com/rinsha-coder/task-app.git
+cd task-app
+docker compose up --build
+
 ## 5. Environment Variables
 
 Backend - MONGO_URI is mongodb://mongo:27017/taskdb
