@@ -1,59 +1,86 @@
-# Get It Done - Task Manager App
+# TaskFlow - Full-Stack Task Management Application
 
-A simple Task Manager App built with React, Node.js, Express, MongoDB and Docker.
-Add, delete and mark tasks as Done. Deployed on AWS EC2 with CI/CD using GitHub Actions.
+## 1. Overview
 
-**Live Demo:** http://32.237.98.88:3000
-**GitHub Repo:** https://github.com/rinsha-coder/task-app
+TaskFlow is a full-stack task management web application.
+Users can create, view, update, and delete tasks, mark tasks
+as completed, and track their overall progress.
 
-## Technologies Used
+The application is containerized using Docker and deployed
+automatically to AWS EC2 using a CI/CD pipeline built with
+GitHub Actions.
 
-- Frontend: React
-- Backend: Node.js, Express.js
-- Database: MongoDB
-- Containerization: Docker
-- CI/CD: GitHub Actions
-- Cloud: AWS EC2 (Ubuntu)
+**Live Application:** http://32.237.98.88:3000
 
-## Project Structure
-Project Structure:
+## 2. Technologies Used
 
-- frontend/ - React frontend + Dockerfile
-- backend/ - Node.js + Express backend + Dockerfile
-- .github/workflows/ - CI/CD workflow (deploy.yml)
-- README.md
+| Layer | Technology |
+| --- | --- |
+| Frontend | React.js |
+| Backend | Node.js, Express.js |
+| Database | MongoDB |
+| Containerization | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+| Cloud / Deployment | AWS EC2 |
+| Image Registry | Docker Hub |
 
-How to Run Locally
+## 3. Project Structure
 
-1. Clone the repo:
-git clone https://github.com/rinsha-coder/task-app.git
-cd task-app
+task-app /
+- frontend / React frontend
+- - src /
+- - Dockerfile
+- backend / Node.js backend
+- - server.js
+- - Dockerfile
+- docker-compose.yml
+- .github / workflows / ci-cd.yml
 
-2. Run with Docker:
-MongoDB: docker run -d --name mongo -p 27017:27017 mongo
-Backend: docker build -t task-app-backend ./backend
-Backend run: docker run -d --name task-app-backendcontainer -p 5000:5000 -e MONGO_URI=mongodb://localhost:27017/taskdb task-app-backend
-Frontend: docker build -t task-app-frontend ./frontend
-Frontend run: docker run -d --name task-app-frontendcontainer -p 3000:3000 task-app-frontend
+## 5. Environment Variables
 
-3. Open in browser:
-http://localhost:3000
+Backend - MONGO_URI is mongodb://mongo:27017/taskdb
+Backend - PORT is 5001
+Frontend - REACT_APP_API_URL is http://localhost:5000
 
-Environment Variables
+## 6. CI/CD Pipeline
 
-MONGO_URI - MongoDB connection string, e.g. mongodb://localhost:27017/taskdb
+Pipeline file is .github/workflows/ci-cd.yml
 
-CI/CD Pipeline
+On every push to main branch:
+1. GitHub Actions checks out the code
+2. Frontend and backend Docker images are built
+3. Images are pushed to Docker Hub
+4. GitHub Actions connects to EC2 using SSH
+5. EC2 pulls latest images and redeploys containers
 
-1. Code change cheythu main branch ilekku git push cheyyu
-2. GitHub Actions automatic aayi Docker images build cheyyum
-3. Docker Hub ilekku push cheyyum
-4. EC2 server il SSH cheythu pudiya images pull cheythu containers restart cheyyum
-5. Live site il changes kaanam
+## 7. AWS EC2 Deployment
 
-Features
+1. Launched EC2 instance Ubuntu 22.04 on AWS
+2. Installed Docker and Docker Compose
+3. Cloned repository on EC2
+4. Configured GitHub Secrets for Docker Hub and EC2 SSH
+5. On every push to main, Actions builds and pushes images, then EC2 redeploys
+6. Verified using docker ps, frontend backend and MongoDB are running
 
-- Task add cheyyam
-- Task delete cheyyam
-- Task Done / Pending aayi mark cheyyam
-- Total / Done / Pending count + progress bar
+Security Group Rules:
+Port 22 - SSH access
+Port 3000 - Frontend
+Port 5000 - Backend API
+
+## 8. Features
+
+- Add a new task
+- View all tasks
+- Mark task as completed or pending
+- Delete a task
+- View Total Completed Pending count
+- Progress bar showing completion percentage
+
+## 9. Deployment Verification
+
+Made a small code change and pushed to main branch.
+GitHub Actions triggered automatically.
+Built and pushed new images to Docker Hub.
+EC2 pulled new images and redeployed containers.
+Verified updated application on live URL.
+This confirms full pipeline runs automatically on every push.
