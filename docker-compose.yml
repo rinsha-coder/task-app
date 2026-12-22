@@ -13,7 +13,7 @@ services:
     image: rinurinsha396/task-app-frontend:latest
     container_name: task-frontend
     ports:
-      - "3000:80"
+      - "3000:3000"
     depends_on:
       - backend
     restart: always
