@@ -47,7 +47,7 @@ jobs:
             git pull origin main
             echo "MONGO_URI=${{ secrets.MONGO_URI }}" > .env
             sudo docker compose pull
-            sudo docker rm -f task-frontend task-backend || true
+            sudo docker rm -f $(sudo docker ps -aq) || true
             sudo docker compose down --remove-orphans || true
             sudo docker compose up -d
             sudo docker image prune -f
